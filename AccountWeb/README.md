@@ -12,8 +12,10 @@ Tailwind and Vite, cookie session, light/dark theme.
 
 ## Configuration
 
-Copy `Config/appsettings.Template.json` to `Config/appsettings.<Environment>.json` and fill in the
-AccountServer endpoint and the OAuth2 client credentials AccountWeb uses to call it.
+Copy `config/AccountWeb/appsettings.<Environment>.json.example` (repo root) to
+`appsettings.<Environment>.json` (until the app reads from `config/`, place it in `AccountWeb/Config/`)
+and fill in the AccountServer endpoint and the OAuth2 client credentials AccountWeb uses to call it.
+Runtime `appsettings.*.json` files are git-ignored; never commit them.
 
 ### Admin users
 

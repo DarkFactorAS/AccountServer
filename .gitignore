@@ -48,7 +48,10 @@ UnityBeer_Data/
 Assets/AssetStoreTools*
 Beer_Data/
 Build/
-appsettings.*.json*
+# Runtime config files are never committed; only *.json.example templates are.
+config/**/appsettings.*.json
+**/Config/appsettings.*.json
+!*.json.example
 
 # ===================================== #
 # Visual Studio / MonoDevelop generated #
@@ -86,4 +89,7 @@ Assets/VSCode
 VSCode.meta
 settings.json
 
-.env*
+.env
+.env.*
+!.env.example
+!.env.template

@@ -1,12 +1,12 @@
 {
     "AppName": "AccountWeb",
+    "EnableLogging": true,
     "AccountServer": {
-        "Endpoint": "http://127.0.0.1:5100",
+        "Endpoint": "http://accountserver:8080",
         "ClientId": "",
         "ClientSecret": "",
         "Scope": "read write"
     },
     "AdminUsers": [],
-    "AllowRemoteSetup": false,
-    "EnableLogging": true
+    "AllowRemoteSetup": false
 }
