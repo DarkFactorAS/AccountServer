@@ -23,9 +23,11 @@ namespace TestAccountClient
 
             var env = builder.Environment.EnvironmentName;
             var configFile = Path.Combine(AppContext.BaseDirectory, "Config", $"appsettings.{env}.json");
+            // AddJsonFile resolves paths relative to the content root (AppContext.BaseDirectory); rooted paths are rejected.
+            var relativeConfigFile = Path.Combine("Config", $"appsettings.{env}.json");
 
             builder.Configuration
-                .AddJsonFile(configFile, optional: true, reloadOnChange: false)
+                .AddJsonFile(relativeConfigFile, optional: true, reloadOnChange: false)
                 .AddEnvironmentVariables()
                 .AddCommandLine(args);
 
