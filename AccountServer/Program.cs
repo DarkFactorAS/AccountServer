@@ -34,6 +34,22 @@ namespace AccountServer
             var builder = WebApplication.CreateBuilder(args);
             var environmentName = builder.Environment.EnvironmentName;
             var configFileName = $"appsettings.{environmentName}.json";
+            // Linux file systems are case-sensitive, but environment names may differ in case from the
+            // file on disk (e.g. ASPNETCORE_ENVIRONMENT=production vs appsettings.Production.json).
+            // Use the on-disk file name when it matches case-insensitively.
+            var configDirectory = Path.Combine(AppContext.BaseDirectory, "Config");
+            if (Directory.Exists(configDirectory))
+            {
+                foreach (var existingFile in Directory.GetFiles(configDirectory, "appsettings.*.json"))
+                {
+                    var existingName = Path.GetFileName(existingFile);
+                    if (string.Equals(existingName, configFileName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        configFileName = existingName;
+                        break;
+                    }
+                }
+            }
             // AddJsonFile resolves paths relative to the content root (the base directory set above);
             // the physical file provider rejects rooted paths, so pass a relative one.
             var relativeConfigPath = Path.Combine("Config", configFileName);
