@@ -5,7 +5,8 @@
     <Nullable>enable</Nullable>
     <RootNamespace>AccountWeb</RootNamespace>
     <!-- Keep the frontend sources out of the web project build and publish output. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);js/**;css/**;dist/**;node_modules/**;index.html;package.json;package-lock.json;vite.config.js;NuGet.config</DefaultItemExcludes>
+    <!-- Runtime config lives in the repository's config/AccountWeb folder (see the Content item below); ignore any leftover local copy. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);js/**;css/**;dist/**;node_modules/**;Config/**;index.html;package.json;package-lock.json;vite.config.js;NuGet.config</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="DarkFactor.Common.Lib" Version="1.6.6" />
@@ -15,7 +16,7 @@
     <ProjectReference Include="..\AccountCommon\AccountCommon.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <Content Remove="Config/appsettings.Template.json" />
-    <Content Update="Config/appsettings.*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <!-- Config files are shared with the repository's config folder; copied to Config/ next to the binaries. Only the *.json files are copied, never the *.json.example templates. -->
+    <Content Include="../config/AccountWeb/appsettings.*.json" Link="Config/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

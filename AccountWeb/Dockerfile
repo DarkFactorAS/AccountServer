@@ -18,6 +18,8 @@ RUN --mount=type=secret,id=nuget_username \
     export NUGET_TOKEN=$(cat /run/secrets/nuget_token) && \
     dotnet restore AccountWeb/AccountWeb.csproj
 RUN dotnet publish AccountWeb/AccountWeb.csproj -c Release --no-restore -o /app/out
+# Runtime config is never baked into the image; it is mounted read-only at /app/Config.
+RUN rm -rf /app/out/Config
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
