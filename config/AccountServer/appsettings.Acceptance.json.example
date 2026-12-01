@@ -1,0 +1,21 @@
+{
+    "AppName": "AccountServer",
+    "EnableLogging": true,
+    "DatabaseConnection": {
+        "Server": "host.docker.internal",
+        "Port": "5505",
+        "Database": "account",
+        "Username": "",
+        "Password": "",
+        "SSLMode": "Preferred"
+    },
+    "MailServer": {
+        "ServerAddress": "",
+        "SenderName": "",
+        "SenderEmail": "",
+        "EmailSubject": "2FA Code",
+        "EmailBody": "Generated code {0} for user : {1}"
+    },
+    "LoginTokenHistoryExpirationDays": 180,
+    "AdminClients": [ "AccountWeb" ]
+}

@@ -1,0 +1,10 @@
+{
+    "AppName": "AccountTestClient",
+    "EnableLogging": true,
+    "AccountServer": {
+        "BaseUrl": "http://accountserver:8080",
+        "ClientId": "",
+        "ClientSecret": "",
+        "Scope": "read write"
+    }
+}
