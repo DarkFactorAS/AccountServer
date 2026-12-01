@@ -12,6 +12,8 @@ Tailwind and Vite, cookie session, light/dark theme.
 
 ## Configuration
 
+See [config/README.md](../config/README.md) for all environments, keys, Docker mounts and credential handling.
+
 The templates live in `config/AccountWeb/appsettings.<Environment>.json.example` (repo root). Copy the one
 for your environment to the same folder without `.example`, then fill in the AccountServer endpoint and the
 OAuth2 client credentials AccountWeb uses to call it:
