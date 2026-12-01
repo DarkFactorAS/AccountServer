@@ -91,8 +91,9 @@ See [AccountWeb/README.md](../AccountWeb/README.md) for details on `AdminUsers` 
 
 - Set `DOTNET_ENVIRONMENT` (or pass `--environment <Name>`) to choose the environment, for example
   `DOTNET_ENVIRONMENT=Development`. The program then reads `Config/appsettings.<Name>.json`.
-- The programs are ASP.NET Core apps, so `ASPNETCORE_ENVIRONMENT` is accepted as well (it takes
-  precedence over `DOTNET_ENVIRONMENT` when both are set).
+- The programs are ASP.NET Core apps, so `ASPNETCORE_ENVIRONMENT` is accepted as well. On .NET 7 and
+  later, `DOTNET_ENVIRONMENT` takes precedence over `ASPNETCORE_ENVIRONMENT` when both are set, so
+  set only one of them to avoid loading an unexpected `Config/appsettings.<Environment>.json`.
 - If nothing is set, the environment is `Production`.
 - Settings are read once at startup. After changing a file (or the environment), rebuild/restart
   the program; running programs do not pick up changes.
