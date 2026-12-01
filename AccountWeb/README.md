@@ -12,10 +12,21 @@ Tailwind and Vite, cookie session, light/dark theme.
 
 ## Configuration
 
-Copy `config/AccountWeb/appsettings.<Environment>.json.example` (repo root) to
-`appsettings.<Environment>.json` (until the app reads from `config/`, place it in `AccountWeb/Config/`)
-and fill in the AccountServer endpoint and the OAuth2 client credentials AccountWeb uses to call it.
+The templates live in `config/AccountWeb/appsettings.<Environment>.json.example` (repo root). Copy the one
+for your environment to the same folder without `.example`, then fill in the AccountServer endpoint and the
+OAuth2 client credentials AccountWeb uses to call it:
+
+```sh
+cp config/AccountWeb/appsettings.Development.json.example config/AccountWeb/appsettings.Development.json
+```
+
+The build copies `config/AccountWeb/appsettings.*.json` to `Config/` next to the binaries, and the app reads
+it from there. After editing the file in `config/AccountWeb/`, run the build again (for example `dotnet run`)
+so the copy is updated. Environment variables and command-line arguments override values in the file.
 Runtime `appsettings.*.json` files are git-ignored; never commit them.
+
+If no environment is set, the environment is `Production`. Set `DOTNET_ENVIRONMENT` (or pass
+`--environment`) to choose another one, for example `Development`.
 
 ### Admin users
 
@@ -37,8 +48,9 @@ While `AdminUsers` is empty, AccountWeb shows a **Create the first account** pag
 login page:
 
 1. Open AccountWeb **from the machine it runs on** (`http://localhost:...`) and create the account.
-2. Add the username to `AdminUsers` in `Config/appsettings.<Environment>.json` (the page shows the exact file).
-3. Restart AccountWeb and sign in.
+2. Add the username to `AdminUsers` in `config/AccountWeb/appsettings.<Environment>.json` (the page shows the
+   runtime path `Config/appsettings.<Environment>.json`, which is the copy of that file made at build time).
+3. Run the build again (or restart with `dotnet run`) so the copy is updated, then sign in.
 
 Safeguards: setup is only offered to loopback requests, only while `AdminUsers` is empty, and
 only for **one** account per process start (later requests get 403 until restart).
