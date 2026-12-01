@@ -34,8 +34,25 @@ if (!File.Exists(configFile))
 {
     DFLogger.LogOutput(DFLogLevel.WARNING, "Startup", $"Config file not found: {configFile}. Copy the matching template from config/AccountWeb and fill it in.");
 }
-// ConfigurationHelper fails when its folder is missing, which is the case when no config file was copied at build time.
-Directory.CreateDirectory(Path.GetDirectoryName(configFile)!);
+// ConfigurationHelper resolves Config/ from the current directory and fails when that folder is missing, which is
+// the case when no config file was copied at build time. The application directory may not be writable (the Docker
+// image runs as the non-root 'app' user), so fall back to an empty Config folder under the temp directory instead.
+var configDirectory = Path.GetDirectoryName(configFile)!;
+if (!Directory.Exists(configDirectory))
+{
+    try
+    {
+        Directory.CreateDirectory(configDirectory);
+    }
+    catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
+    {
+        var fallbackRoot = Path.Combine(Path.GetTempPath(), "AccountWeb");
+        Directory.CreateDirectory(Path.Combine(fallbackRoot, "Config"));
+        // The content root was already captured by the builder, so this only affects ConfigurationHelper's lookup.
+        Directory.SetCurrentDirectory(fallbackRoot);
+        DFLogger.LogOutput(DFLogLevel.WARNING, "Startup", $"Cannot create {configDirectory} ({ex.Message}); using empty config folder {Path.Combine(fallbackRoot, "Config")}.");
+    }
+}
 
 var app = builder.Build();
 // Static files (the SPA shell and its assets) are public; they hold no data. They must run
