@@ -34,10 +34,13 @@ namespace AccountServer
             var builder = WebApplication.CreateBuilder(args);
             var environmentName = builder.Environment.EnvironmentName;
             var configFileName = $"appsettings.{environmentName}.json";
-            var configFilePath = Path.Combine(AppContext.BaseDirectory, "Config", configFileName);
+            // AddJsonFile resolves paths relative to the content root (the base directory set above);
+            // the physical file provider rejects rooted paths, so pass a relative one.
+            var relativeConfigPath = Path.Combine("Config", configFileName);
+            var configFilePath = Path.Combine(AppContext.BaseDirectory, relativeConfigPath);
 
             builder.Configuration
-                .AddJsonFile(configFilePath, optional: true, reloadOnChange: false)
+                .AddJsonFile(relativeConfigPath, optional: true, reloadOnChange: false)
                 .AddEnvironmentVariables()
                 .AddCommandLine(args);
 
