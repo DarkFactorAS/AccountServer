@@ -13,9 +13,11 @@ var builder = WebApplication.CreateBuilder(args);
 // defaults keeps framework keys (Logging, ...) in the file, while environment variables and command-line args
 // are added again last so they still override it.
 var environmentName = builder.Environment.EnvironmentName;
-var configFile = Path.Combine(AppContext.BaseDirectory, "Config", $"appsettings.{environmentName}.json");
+// AddJsonFile resolves relative to the content root (AppContext.BaseDirectory, set as current directory above).
+var relativeConfigFile = Path.Combine("Config", $"appsettings.{environmentName}.json");
+var configFile = Path.Combine(AppContext.BaseDirectory, relativeConfigFile);
 builder.Configuration
-    .AddJsonFile(configFile, optional: true, reloadOnChange: false)
+    .AddJsonFile(relativeConfigFile, optional: true, reloadOnChange: false)
     .AddEnvironmentVariables()
     .AddCommandLine(args);
 
