@@ -8,6 +8,17 @@ const string Html = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-
 
 Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 var builder = WebApplication.CreateBuilder(args);
+
+// Config/appsettings.<env>.json is copied next to the binaries (from config/AccountWeb). Adding it after the
+// defaults keeps framework keys (Logging, ...) in the file, while environment variables and command-line args
+// are added again last so they still override it.
+var environmentName = builder.Environment.EnvironmentName;
+var configFile = Path.Combine(AppContext.BaseDirectory, "Config", $"appsettings.{environmentName}.json");
+builder.Configuration
+    .AddJsonFile(configFile, optional: true, reloadOnChange: false)
+    .AddEnvironmentVariables()
+    .AddCommandLine(args);
+
 builder.Services.AddAccountWebAuthentication();
 builder.Services.AddSingleton<IConfigurationHelper, ConfigurationHelper<AccountWebSettings>>();
 builder.Services.AddAccountServerClient();
@@ -15,6 +26,14 @@ builder.Services.AddSingleton<SetupState>();
 new DFServices(builder.Services)
     .SetupLogger()
     .LogToConsole(DFLogLevel.INFO);
+
+DFLogger.LogOutput(DFLogLevel.INFO, "Startup", $"Loading configuration for environment '{environmentName}': Config/appsettings.{environmentName}.json");
+if (!File.Exists(configFile))
+{
+    DFLogger.LogOutput(DFLogLevel.WARNING, "Startup", $"Config file not found: {configFile}. Copy the matching template from config/AccountWeb and fill it in.");
+}
+// ConfigurationHelper fails when its folder is missing, which is the case when no config file was copied at build time.
+Directory.CreateDirectory(Path.GetDirectoryName(configFile)!);
 
 var app = builder.Build();
 // Static files (the SPA shell and its assets) are public; they hold no data. They must run
@@ -26,11 +45,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 var settings = app.Services.GetRequiredService<IConfigurationHelper>().Settings as AccountWebSettings;
-DFLogger.LogOutput(
-    DFLogLevel.INFO,
-    "Startup",
-    $"Environment '{builder.Environment.EnvironmentName}', account server '{settings?.AccountServer?.Endpoint}'.");
-StartupReport.Log(settings, builder.Environment.EnvironmentName);
+// No database: the AccountServer endpoint is the connection that matters. Secrets (ClientSecret) are never logged.
+DFLogger.LogOutput(DFLogLevel.INFO, "Startup", $"AccountServer endpoint: {settings?.AccountServer?.Endpoint ?? "(not set)"}");
+StartupReport.Log(settings, environmentName);
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "healthy" })).AllowAnonymous();
 AuthEndpoints.Map(app);
