@@ -26,16 +26,15 @@
   </ItemGroup>
 
   <!--
-    The runtime config lives outside this project directory. Container builds must copy
-    ../config/AccountServer into the build context (or mount Config/ at runtime), otherwise
-    the published output has no Config/appsettings.<Environment>.json and startup fails.
+    The runtime config lives outside this project directory. Container images never contain
+    it: docker-compose mounts config/AccountServer read-only at /app/Config at runtime.
   -->
   <Target Name="WarnMissingRuntimeConfig" BeforeTargets="PrepareForPublish">
     <ItemGroup>
       <_AccountServerRuntimeConfig Include="$(MSBuildProjectDirectory)/../config/AccountServer/appsettings.*.json" />
     </ItemGroup>
     <Warning Condition="'@(_AccountServerRuntimeConfig)' == ''"
-             Text="No runtime config found in $(MSBuildProjectDirectory)/../config/AccountServer (appsettings.*.json). The published output will not contain Config/appsettings.&lt;Environment&gt;.json; copy the config directory into the build context (e.g. 'COPY ./config ./config' in the Dockerfile) or mount it at /app/Config at runtime." />
+             Text="No runtime config found in $(MSBuildProjectDirectory)/../config/AccountServer (appsettings.*.json). The published output will not contain Config/appsettings.&lt;Environment&gt;.json; for containers, mount it read-only at /app/Config at runtime." />
   </Target>
 
 </Project>
