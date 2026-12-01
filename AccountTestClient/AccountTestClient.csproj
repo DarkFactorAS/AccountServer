@@ -15,6 +15,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Leftover local config files are not used; runtime config comes from ../config/AccountTestClient -->
+    <Content Remove="Config/**" />
+    <None Remove="Config/**" />
+    <Content Include="../config/AccountTestClient/appsettings.*.json" Link="Config/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AccountClient\AccountClient.csproj" />
   </ItemGroup>
 
