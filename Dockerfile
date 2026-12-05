@@ -14,10 +14,7 @@ RUN --mount=type=secret,id=nuget_username \
     dotnet restore AccountServer/AccountServer.csproj
 
 # Publish the application
-RUN dotnet publish AccountServer/AccountServer.csproj -c Release -o out
-
-# Runtime config is never baked into the image; it is mounted read-only at /app/Config.
-RUN rm -rf /app/out/Config
+RUN dotnet publish AccountServer/AccountServer.csproj -c Release -o out 
 
 # Build runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
