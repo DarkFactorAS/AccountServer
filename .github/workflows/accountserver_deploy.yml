@@ -17,6 +17,10 @@ on:
     types: [closed]
     branches: ["master", "main"]
 
+  push:
+    paths:
+      - .github/workflows/accountserver_deploy.yml
+
   workflow_dispatch:
     inputs:
       environment:
