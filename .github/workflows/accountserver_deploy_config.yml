@@ -1,8 +1,8 @@
 #
-# Deploy the DarkFactor Web configuration.
+# Deploy the AccountServer configuration.
 #
 
-name: DarkFactor Web - Deploy Config
+name: AccountServer - Deploy Config
 
 permissions:
   contents: read
@@ -29,5 +29,5 @@ jobs:
     with:
       environment: ${{ inputs.environment == 'production' && 'production' || 'staging' }}
       config_source_path: "AccountServer/Config"
-      config_destination_path: "/opt/config/accountserver"
+      config_destination_path: "AccountServer"
     secrets: inherit
