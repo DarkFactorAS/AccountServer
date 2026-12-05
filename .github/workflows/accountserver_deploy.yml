@@ -55,7 +55,7 @@ jobs:
       project_name: "AccountServer"
       app_name: "AccountServer.Staging"
       image_name: ${{ needs.build-docker-image.outputs.docker_image_name }}
-      config_path: "~/accountserver-config/"
+      config_path: "accountserver"
     secrets: inherit
 
   production:
@@ -69,5 +69,5 @@ jobs:
       project_name: "AccountServer"
       app_name: "AccountServer.Production"
       image_name: ${{ needs.build-docker-image.outputs.docker_image_name }}
-      config_path: "~/accountserver-config/"
+      config_path: "accountserver"
     secrets: inherit

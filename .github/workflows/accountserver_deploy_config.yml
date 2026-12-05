@@ -2,7 +2,7 @@
 # Deploy the AccountServer configuration.
 #
 
-name: AccountServer - Deploy Config - 2
+name: AccountServer - Deploy Config
 
 permissions:
   contents: read
