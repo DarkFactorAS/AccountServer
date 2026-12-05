@@ -28,6 +28,6 @@ jobs:
     uses: DarkFactorAS/Infrastructure/.github/workflows/infrastructure-config-deploy.yml@v1.9
     with:
       environment: ${{ inputs.environment == 'production' && 'production' || 'staging' }}
-      config_path: "accountserver"
-      config_template_path: "config/AccountServer"
+      config_source_path: "AccountServer/Config"
+      config_destination_path: "/opt/config/accountserver"
     secrets: inherit
