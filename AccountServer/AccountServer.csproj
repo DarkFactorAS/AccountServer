@@ -2,9 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <!-- Runtime config lives in ../config/AccountServer; ignore any leftover local Config folder. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);Config/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,22 +16,5 @@
   <ItemGroup>
     <ProjectReference Include="..\AccountCommon\AccountCommon.csproj" />
   </ItemGroup>
-
-  <ItemGroup>
-    <!-- Copy the local runtime config (not the *.example templates) to bin/.../Config/. -->
-    <Content Include="../config/AccountServer/appsettings.*.json" Link="Config/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
-
-  <!--
-    The runtime config lives outside this project directory. Container images never contain
-    it: docker-compose mounts config/AccountServer read-only at /app/Config at runtime.
-  -->
-  <Target Name="WarnMissingRuntimeConfig" BeforeTargets="PrepareForPublish">
-    <ItemGroup>
-      <_AccountServerRuntimeConfig Include="$(MSBuildProjectDirectory)/../config/AccountServer/appsettings.*.json" />
-    </ItemGroup>
-    <Warning Condition="'@(_AccountServerRuntimeConfig)' == ''"
-             Text="No runtime config found in $(MSBuildProjectDirectory)/../config/AccountServer (appsettings.*.json). The published output will not contain Config/appsettings.&lt;Environment&gt;.json; for containers, mount it read-only at /app/Config at runtime." />
-  </Target>
 
 </Project>
