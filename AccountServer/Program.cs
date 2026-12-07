@@ -71,7 +71,7 @@ namespace AccountServer
                     .SetupLogger()
                     .SetupMySql()
                     .LogToConsole(DFLogLevel.INFO)
-                    .LogToMySQL(DFLogLevel.INFO)
+                    .LogToMySQL(DFLogLevel.WARNING)
                     .LogToEvent(DFLogLevel.ERROR, AppName);
                 ;
 
