@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
+using System.Linq;
 using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 using DFCommonLib.Utils;
 using DFCommonLib.Logger;
@@ -42,13 +44,16 @@ namespace AccountServer.Provider
         IMailClient _mailClient;
         IDFLogger<AccountProvider> _logger;
         AccountConfig _accountConfig;
+        IHttpContextAccessor _httpContextAccessor;
 
         public AccountProvider(IAccountRepository repository,
                                 IAccountSessionProvider session,
                                 IMailClient mailClient,
                                 IConfigurationHelper configurationHelper,
-                                IDFLogger<AccountProvider> logger)
+                                IDFLogger<AccountProvider> logger,
+                                IHttpContextAccessor httpContextAccessor = null)
         {
+            _httpContextAccessor = httpContextAccessor;
             _repository = repository;
             _session = session;
             _mailClient = mailClient;
@@ -63,7 +68,7 @@ namespace AccountServer.Provider
 
         public string PingServer()
         {
-            _logger.LogInfo("PING-PONG");
+            _logger.LogDebug("PING-PONG");
             return "PONG";
         }
 
@@ -121,9 +126,11 @@ namespace AccountServer.Provider
 
         public AccountData LoginAccount(LoginData loginData)
         {
+            var logName = ForLog(loginData?.username);
             InternalAccountData accountData = _repository.GetAccountWithUsername(loginData.username);
             if ( accountData == null )
             {
+                _logger.LogWarning($"Login failed (account) for '{logName}' from {RemoteIp()}: user does not exist");
                 return AccountData.Error( AccountData.ErrorCode.UserDoesNotExist);
             }
 
@@ -134,8 +141,10 @@ namespace AccountServer.Provider
             {
                 _repository.UpdateLastLogin(accountData.id);
                 string token = CreateToken(accountData.id);
+                _logger.LogInfo($"Login succeeded (account) for '{logName}' (account {accountData.id}) from {RemoteIp()}");
                 return new AccountData(accountData.id, accountData.nickname, token, accountData.flags);
             }
+            _logger.LogWarning($"Login failed (account) for '{logName}' (account {accountData.id}) from {RemoteIp()}: wrong password");
             return AccountData.Error( AccountData.ErrorCode.WrongPassword);
         }
 
@@ -148,9 +157,11 @@ namespace AccountServer.Provider
                 {
                     _repository.UpdateLastLogin(accountData.id);
                     string token = CreateToken(accountData.id);
+                    _logger.LogInfo($"Login succeeded (token) for account {accountData.id} from {RemoteIp()}");
                     return new AccountData( accountData.id, accountData.nickname, token, accountData.flags);
                 }
             }
+            _logger.LogWarning($"Login failed (token) from {RemoteIp()}: invalid, expired or missing token");
             return AccountData.Error( AccountData.ErrorCode.UserDoesNotExist);
         }
 
@@ -158,6 +169,7 @@ namespace AccountServer.Provider
         {
             if (loginData == null || string.IsNullOrWhiteSpace(loginData.username) || string.IsNullOrWhiteSpace(loginData.nickname) || string.IsNullOrWhiteSpace(loginData.password))
             {
+                _logger.LogWarning($"Login failed (gamecenter) for '{ForLog(loginData?.username)}' from {RemoteIp()}: invalid data");
                 return AccountData.Error(AccountData.ErrorCode.ErrorInData);
             }
 
@@ -167,6 +179,7 @@ namespace AccountServer.Provider
             {
                 _repository.UpdateLastLogin(accountData.id);
                 string token = CreateToken(accountData.id);
+                _logger.LogInfo($"Login succeeded (gamecenter) for '{ForLog(loginData.username)}' (account {accountData.id}) from {RemoteIp()}");
                 return new AccountData(accountData.id, accountData.nickname, token, accountData.flags);
             }
 
@@ -187,10 +200,25 @@ namespace AccountServer.Provider
             if ( internalAccount != null )
             {
                 string token = CreateToken(internalAccount.id );
+                _logger.LogInfo($"Login succeeded (gamecenter, new account) for '{ForLog(loginData.username)}' (account {internalAccount.id}) from {RemoteIp()}");
                 return new AccountData( internalAccount.id, internalAccount.nickname, token, internalAccount.flags );
             }
 
+            _logger.LogWarning($"Login failed (gamecenter) for '{ForLog(loginData.username)}' from {RemoteIp()}: account creation failed");
             return AccountData.Error(AccountData.ErrorCode.ErrorInData);
+        }
+
+        private string RemoteIp()
+        {
+            return _httpContextAccessor?.HttpContext?.Connection?.RemoteIpAddress?.ToString() ?? "unknown";
+        }
+
+        // Username is user input: drop control characters so it cannot forge log lines.
+        private static string ForLog(string username)
+        {
+            if (string.IsNullOrEmpty(username)) return "";
+            var clean = new string(username.Where(c => !char.IsControl(c)).ToArray());
+            return clean.Length > 100 ? clean.Substring(0, 100) : clean;
         }
 
         public ReturnData ResetPasswordWithEmail(string emailAddress)
