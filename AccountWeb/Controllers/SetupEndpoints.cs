@@ -1,4 +1,5 @@
 using System.Net;
+using AccountCommon.SharedModel;
 using AccountWeb.Providers;
 using DFCommonLib.Config;
 using DFCommonLib.Logger;
@@ -76,15 +77,34 @@ public static class SetupEndpoints
 
             var (result, created) = await AccountEndpoints.CreateCoreAsync(
                 request, accounts, $"first-run setup from {http.Connection.RemoteIpAddress}", cancellationToken);
-            if (created)
+            if (created is null)
             {
-                state.CreatedUsername = request!.Username!.Trim();
-                DFLogger.LogOutput(
-                    DFLogLevel.WARNING,
-                    "Setup",
-                    $"First account '{state.CreatedUsername}' created. Add it to AdminUsers and restart AccountWeb.");
+                return result;
             }
 
+            // The account exists now: close setup even if setting the flag fails below.
+            state.CreatedUsername = request!.Username!.Trim();
+
+            // CreateAccount is a public API and cannot set flags, so give the first account the Admin
+            // flag with an admin call. Without it the account could not sign in to AccountWeb.
+            var flagged = await accounts.UpdateUserAsync(
+                created.AccountId, created.Nickname ?? request.Nickname!.Trim(), request.Email?.Trim(),
+                (uint)UserFlags.Admin, cancellationToken);
+            if (flagged.Status != AccountResultStatus.Ok)
+            {
+                DFLogger.LogOutput(
+                    DFLogLevel.ERROR,
+                    "Setup",
+                    $"First account '{state.CreatedUsername}' (account {created.AccountId}) was created, but setting the Admin flag failed: {flagged.Status} {flagged.Error}.");
+                return Results.Json(
+                    new { error = $"The account was created, but the Admin flag could not be set ({flagged.Error ?? flagged.Status.ToString()}). Set flags = 1 for account {created.AccountId} in the users table." },
+                    statusCode: StatusCodes.Status502BadGateway);
+            }
+
+            DFLogger.LogOutput(
+                DFLogLevel.WARNING,
+                "Setup",
+                $"First account '{state.CreatedUsername}' (account {created.AccountId}) created with the Admin flag. Add it to AdminUsers and restart AccountWeb.");
             return result;
         }
         finally

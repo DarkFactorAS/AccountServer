@@ -48,6 +48,7 @@ public static class AuthEndpoints
         }
 
         // Check the password first, so the answer does not reveal which usernames are admins.
+        // LoginAdmin also requires the Admin flag on the account; AdminUsers below is checked as well.
         var result = await accounts.LoginAsync(username, password, cancellationToken);
         if (result.Status != AccountResultStatus.Ok)
         {
@@ -59,7 +60,7 @@ public static class AuthEndpoints
         {
             LogFailure(http, username, $"account {result.AccountId} is not in AdminUsers");
             return Results.Json(
-                new { error = "This account is not allowed to use AccountWeb." },
+                new { error = AccountEndpoints.NotAllowedMessage },
                 statusCode: StatusCodes.Status403Forbidden);
         }
 

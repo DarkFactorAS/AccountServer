@@ -1,5 +1,6 @@
 using AccountClientModule.Client;
 using AccountCommon.SharedModel;
+using AccountWeb.Controllers;
 using DFCommonLib.Config;
 using DFCommonLib.Logger;
 using DFCommonLib.Utils;
@@ -15,6 +16,8 @@ public enum AccountResultStatus
     NotFound,
     /// <summary>The AccountServer refuses admin calls from this OAuth2 client (AdminClients).</summary>
     NotAllowed,
+    /// <summary>The credentials are valid, but the account may not use AccountWeb (no Admin flag).</summary>
+    Forbidden,
     NotConfigured,
     Unavailable,
 }
@@ -31,7 +34,10 @@ public sealed record AccountResult(
 
 public interface IAccountService
 {
-    /// <summary>Checks the credentials of an existing account (used to sign in to AccountWeb).</summary>
+    /// <summary>
+    /// Checks the credentials of an existing account (used to sign in to AccountWeb) with LoginAdmin,
+    /// so it also fails unless the account has the Admin flag and is not blocked.
+    /// </summary>
     Task<AccountResult> LoginAsync(string username, string password, CancellationToken cancellationToken);
 
     /// <summary>Creates a new DarkFactor account in the account database.</summary>
@@ -58,8 +64,8 @@ public sealed class AccountService(IAccountClient accountClient, IConfigurationH
 {
     public Task<AccountResult> LoginAsync(string username, string password, CancellationToken cancellationToken) =>
         CallAsync(
-            "Login",
-            client => client.LoginAccount(new LoginData { username = username, password = DFCrypt.EncryptInput(password) }),
+            "LoginAdmin",
+            client => client.LoginAdmin(new LoginData { username = username, password = DFCrypt.EncryptInput(password) }),
             data => data.errorCode switch
             {
                 AccountData.ErrorCode.OK => new AccountResult(
@@ -72,6 +78,8 @@ public sealed class AccountService(IAccountClient accountClient, IConfigurationH
                 // Only returned after the password was accepted, so it is safe to tell the user.
                 AccountData.ErrorCode.UserBlocked => new AccountResult(
                     AccountResultStatus.InvalidCredentials, Error: "This account is blocked.", LogReason: "account is blocked"),
+                AccountData.ErrorCode.NotAdmin => new AccountResult(
+                    AccountResultStatus.Forbidden, Error: AccountEndpoints.NotAllowedMessage, LogReason: "account does not have the Admin flag"),
                 // Anything else (including transport errors the client maps to an error code) is a server problem.
                 _ => new AccountResult(AccountResultStatus.Unavailable, LogReason: $"account server returned {data.errorCode}"),
             },
