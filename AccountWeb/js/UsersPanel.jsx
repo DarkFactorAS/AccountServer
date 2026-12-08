@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch, errorMessage } from "./auth.jsx";
-import { INPUT_CLASS } from "./constants.js";
+import { INPUT_CLASS, USER_FLAGS } from "./constants.js";
 import EditUserPanel from "./EditUserPanel.jsx";
 
 // Search accounts and open one to edit it. refreshKey changes when a user was created elsewhere.
@@ -73,6 +73,11 @@ export default function UsersPanel({ refreshKey }) {
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold">{user.username}</span>
                     <span className="flex gap-1">
+                      {USER_FLAGS.filter((flag) => (user.flags & flag.bit) !== 0).map((flag) => (
+                        <span key={flag.bit} className={`rounded px-2 py-0.5 text-xs ${flag.labelClass}`}>
+                          {flag.name}
+                        </span>
+                      ))}
                       {user.loginType === "GameCenter" && (
                         <span className="rounded bg-yellow-100 px-2 py-0.5 text-xs text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
                           GameCenter
