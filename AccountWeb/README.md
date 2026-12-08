@@ -17,7 +17,9 @@ AccountServer endpoint and the OAuth2 client credentials AccountWeb uses to call
 
 ### Admin users
 
-Only accounts listed in `AdminUsers` can sign in and create users:
+To sign in, an account must be listed in `AdminUsers` **and** have the `Admin` flag in the
+account database (users.flags bit 1). AccountWeb signs in through the AccountServer's
+`LoginAdmin` API, which also refuses accounts with the `Blocked` flag.
 
 ```json
 "AdminUsers": [ "alice", "bob" ]
@@ -27,7 +29,11 @@ Only accounts listed in `AdminUsers` can sign in and create users:
 - The list is checked at sign-in and on every request, so removing a name locks that user
   out on their next request. Config changes need a restart.
 - An empty list means nobody can sign in (login answers 503 "No admin users are configured").
-- A valid account that is not on the list gets 403 "This account is not allowed to use AccountWeb".
+- A valid account that is not on the list, or lacks the `Admin` flag, gets 403 "This account is
+  not allowed to use AccountWeb". The flag is checked at sign-in only; removing it takes effect
+  at the next sign-in.
+- Set the flag on the user's edit panel in AccountWeb, or directly:
+  `UPDATE users SET flags = flags | 1 WHERE username = 'alice';`
 
 ### First-run setup (creating the first admin)
 
@@ -35,6 +41,7 @@ While `AdminUsers` is empty, AccountWeb shows a **Create the first account** pag
 login page:
 
 1. Open AccountWeb **from the machine it runs on** (`http://localhost:...`) and create the account.
+   It gets the `Admin` flag automatically.
 2. Add the username to `AdminUsers` in `Config/appsettings.<Environment>.json` (the page shows the exact file).
 3. Restart AccountWeb and sign in.
 
@@ -73,9 +80,9 @@ npm run dev
 | POST   | `/api/auth/logout` | none   | Sign out                       |
 | GET    | `/api/auth/me`     | cookie | Current user                   |
 | POST   | `/api/accounts`    | cookie | Create user `{username, password, nickname, email?}` |
-| GET    | `/api/accounts?query=` | cookie | Search users (username/nickname/email, newest 50) |
+| GET    | `/api/accounts?query=&flags=` | cookie | Search users (username/nickname/email, newest 50); `flags` = only users with all those bits |
 | GET    | `/api/accounts/{id}`   | cookie | One user |
-| PUT    | `/api/accounts/{id}`   | cookie | Edit `{nickname, email}` |
+| PUT    | `/api/accounts/{id}`   | cookie | Edit `{nickname, email, flags?}` |
 | PUT    | `/api/accounts/{id}/password` | cookie | Set a new password `{password}`; signs out saved logins |
 
 ### Editing users and passwords

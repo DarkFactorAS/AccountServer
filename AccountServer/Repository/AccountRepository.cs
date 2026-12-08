@@ -21,9 +21,9 @@ namespace AccountServer.Repository
         void SetNewPassword( uint userId, string password );
 
         // Admin functions (AccountWeb)
-        List<AdminUserData> SearchAccounts(string query, int limit);
+        List<AdminUserData> SearchAccounts(string query, uint flags, int limit);
         AdminUserData GetAdminAccount(uint accountId);
-        void UpdateAccount(uint accountId, string nickname, string email);
+        void UpdateAccount(uint accountId, string nickname, string email, uint flags);
         void SetPasswordAndSalt(uint accountId, string password, byte[] salt);
         void DeleteTokens(uint accountId);
     }
@@ -174,16 +174,29 @@ namespace AccountServer.Repository
         
         private const string AdminColumns = "id, username, nickname, email, flags, logintype, created, lastlogin, numlogins";
 
-        public List<AdminUserData> SearchAccounts(string query, int limit)
+        public List<AdminUserData> SearchAccounts(string query, uint flags, int limit)
         {
             var users = new List<AdminUserData>();
             var hasQuery = !string.IsNullOrWhiteSpace(query);
+            var conditions = new List<string>();
+            if (hasQuery)
+            {
+                conditions.Add("(username LIKE @query OR nickname LIKE @query OR email LIKE @query)");
+            }
+            if (flags != 0)
+            {
+                // Accounts that have every requested bit.
+                conditions.Add("(flags & @flags) = @flags");
+            }
+            var where = conditions.Count > 0 ? " WHERE " + string.Join(" AND ", conditions) : "";
             // limit is an int chosen by the server, so it is safe to inline.
-            var sql = hasQuery
-                ? $"SELECT {AdminColumns} FROM users WHERE username LIKE @query OR nickname LIKE @query OR email LIKE @query ORDER BY id DESC LIMIT {limit}"
-                : $"SELECT {AdminColumns} FROM users ORDER BY id DESC LIMIT {limit}";
+            var sql = $"SELECT {AdminColumns} FROM users{where} ORDER BY id DESC LIMIT {limit}";
             using (var cmd = _connection.CreateCommand(sql))
             {
+                if (flags != 0)
+                {
+                    cmd.AddParameter("@flags", flags);
+                }
                 if (hasQuery)
                 {
                     // Escape LIKE wildcards so the query is a plain substring match.
@@ -234,13 +247,14 @@ namespace AccountServer.Repository
             };
         }
 
-        public void UpdateAccount(uint accountId, string nickname, string email)
+        public void UpdateAccount(uint accountId, string nickname, string email, uint flags)
         {
-            var sql = @"update users set nickname = @nickname, email = @email, updated = now() where id = @accountId";
+            var sql = @"update users set nickname = @nickname, email = @email, flags = @flags, updated = now() where id = @accountId";
             using (var cmd = _connection.CreateCommand(sql))
             {
                 cmd.AddParameter("@nickname", nickname);
                 cmd.AddParameter("@email", email);
+                cmd.AddParameter("@flags", flags);
                 cmd.AddParameter("@accountId", accountId);
                 cmd.ExecuteNonQuery();
             }

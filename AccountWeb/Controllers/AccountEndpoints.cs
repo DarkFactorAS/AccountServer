@@ -10,6 +10,7 @@ public sealed record CreateUserRequest(string? Username, string? Password, strin
 public static class AccountEndpoints
 {
     public const int MaxFieldLength = 100;
+    public const string NotAllowedMessage = "This account is not allowed to use AccountWeb.";
 
     public static void Map(WebApplication app)
     {
@@ -27,20 +28,27 @@ public static class AccountEndpoints
         username = user.username,
         nickname = user.nickname,
         email = user.email,
+        flags = user.flags,
         loginType = user.logintype switch { 1 => "DarkFactor", 2 => "GameCenter", _ => "Unknown" },
         created = user.created,
         lastLogin = user.lastlogin,
         numLogins = user.numlogins,
     };
 
-    internal static async Task<IResult> SearchAsync(string? query, IAccountService accounts, CancellationToken cancellationToken)
+    internal static async Task<IResult> SearchAsync(
+        string? query, uint? flags, IAccountService accounts, CancellationToken cancellationToken)
     {
         if ((query?.Length ?? 0) > MaxFieldLength)
         {
             return Results.BadRequest(new { error = $"Search can be at most {MaxFieldLength} characters." });
         }
 
-        var result = await accounts.SearchUsersAsync(query?.Trim(), cancellationToken);
+        if (((flags ?? 0) & ~(uint)UserFlags.All) != 0)
+        {
+            return Results.BadRequest(new { error = "Unknown user flag." });
+        }
+
+        var result = await accounts.SearchUsersAsync(query?.Trim(), flags ?? 0, cancellationToken);
         return result.Status == AccountResultStatus.Ok
             ? Results.Ok((result.Users ?? []).Select(ToDto))
             : ErrorResult(result);
@@ -52,7 +60,8 @@ public static class AccountEndpoints
         return result.Status == AccountResultStatus.Ok ? Results.Ok(ToDto(result.User!)) : ErrorResult(result);
     }
 
-    public sealed record UpdateUserRequest(string? Nickname, string? Email);
+    // Flags is the users.flags bitmask (see UserFlags). Left out, the flags are not changed.
+    public sealed record UpdateUserRequest(string? Nickname, string? Email, uint? Flags);
 
     internal static async Task<IResult> UpdateAsync(
         uint id, UpdateUserRequest? request, IAccountService accounts, HttpContext http, CancellationToken cancellationToken)
@@ -69,13 +78,21 @@ public static class AccountEndpoints
             return Results.BadRequest(new { error = $"Fields can be at most {MaxFieldLength} characters." });
         }
 
-        var result = await accounts.UpdateUserAsync(id, nickname, email, cancellationToken);
+        if (request!.Flags is uint flags && (flags & ~(uint)UserFlags.All) != 0)
+        {
+            return Results.BadRequest(new { error = "Unknown user flag." });
+        }
+
+        var result = await accounts.UpdateUserAsync(id, nickname, email, request.Flags, cancellationToken);
         if (result.Status != AccountResultStatus.Ok)
         {
             return ErrorResult(result);
         }
 
-        DFLogger.LogOutput(DFLogLevel.INFO, "UpdateAccount", $"Account {id} updated by '{http.User.Identity?.Name}'.");
+        DFLogger.LogOutput(
+            DFLogLevel.INFO,
+            "UpdateAccount",
+            $"Account {id} updated by '{http.User.Identity?.Name}' (flags: {(UserFlags)result.User!.flags}).");
         return Results.Ok(ToDto(result.User!));
     }
 
@@ -106,9 +123,9 @@ public static class AccountEndpoints
 
     /// <summary>
     /// Validates the request and creates the account. <paramref name="createdBy"/> is only used for the
-    /// log line. Returns the HTTP result and whether an account was created.
+    /// log line. Returns the HTTP result and, if an account was created, the account server's answer.
     /// </summary>
-    internal static async Task<(IResult Result, bool Created)> CreateCoreAsync(
+    internal static async Task<(IResult Result, AccountResult? Created)> CreateCoreAsync(
         CreateUserRequest? request, IAccountService accounts, string createdBy, CancellationToken cancellationToken)
     {
         var username = request?.Username?.Trim();
@@ -117,19 +134,19 @@ public static class AccountEndpoints
         var password = request?.Password;
         if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(nickname) || string.IsNullOrEmpty(password))
         {
-            return (Results.BadRequest(new { error = "Username, nickname and password are required." }), false);
+            return (Results.BadRequest(new { error = "Username, nickname and password are required." }), null);
         }
 
         if (username.Length > MaxFieldLength || nickname.Length > MaxFieldLength ||
             password.Length > MaxFieldLength || (email?.Length ?? 0) > MaxFieldLength)
         {
-            return (Results.BadRequest(new { error = $"Fields can be at most {MaxFieldLength} characters." }), false);
+            return (Results.BadRequest(new { error = $"Fields can be at most {MaxFieldLength} characters." }), null);
         }
 
         var result = await accounts.CreateAccountAsync(username, password, nickname, email, cancellationToken);
         if (result.Status != AccountResultStatus.Ok)
         {
-            return (ErrorResult(result), false);
+            return (ErrorResult(result), null);
         }
 
         DFLogger.LogOutput(
@@ -138,7 +155,7 @@ public static class AccountEndpoints
             $"Account {result.AccountId} '{username}' created by {createdBy}.");
         return (Results.Created(
             $"/api/accounts/{result.AccountId}",
-            new { id = result.AccountId, username, nickname = result.Nickname }), true);
+            new { id = result.AccountId, username, nickname = result.Nickname }), result);
     }
 
     internal static IResult ErrorResult(AccountResult result) => result.Status switch
@@ -147,6 +164,8 @@ public static class AccountEndpoints
             new { error = result.Error ?? "Invalid username or password." }, statusCode: StatusCodes.Status401Unauthorized),
         AccountResultStatus.InvalidInput => Results.BadRequest(new { error = result.Error ?? "Invalid input." }),
         AccountResultStatus.AlreadyExists => Results.Conflict(new { error = result.Error ?? "User already exists." }),
+        AccountResultStatus.Forbidden => Results.Json(
+            new { error = result.Error ?? NotAllowedMessage }, statusCode: StatusCodes.Status403Forbidden),
         AccountResultStatus.NotFound => Results.NotFound(new { error = result.Error ?? "User does not exist." }),
         AccountResultStatus.NotAllowed => Results.Json(
             new { error = "The account server does not allow AccountWeb to manage users. Add its client id to AdminClients in the AccountServer config." },

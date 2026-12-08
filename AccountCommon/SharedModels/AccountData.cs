@@ -22,7 +22,11 @@ namespace AccountCommon.SharedModel
             NotValidEmail,
             NicknameAndUsernameEqual,
             // The calling OAuth2 client is not allowed to use admin functions (AccountServer AdminClients).
-            NotAuthorized
+            NotAuthorized,
+            // The account has the Blocked flag and cannot log in.
+            UserBlocked,
+            // LoginAdmin: the account does not have the Admin flag.
+            NotAdmin
         }
 
         public uint id { get; set; }
@@ -85,6 +89,10 @@ namespace AccountCommon.SharedModel
                     return "Password length is invalid. Password must be between 8 and 20 characters long";
                 case ErrorCode.NotAuthorized:
                     return "This client is not allowed to manage accounts";
+                case ErrorCode.UserBlocked:
+                    return "This account is blocked";
+                case ErrorCode.NotAdmin:
+                    return "This account is not an admin";
             }
 
             return "Unknown error";

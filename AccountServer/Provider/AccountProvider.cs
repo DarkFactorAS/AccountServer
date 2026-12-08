@@ -22,6 +22,8 @@ namespace AccountServer.Provider
     {
         string PingServer();
         AccountData LoginAccount(LoginData accountData);
+        // Like LoginAccount, but only succeeds for accounts with the Admin flag.
+        AccountData LoginAdmin(LoginData accountData);
         AccountData LoginToken(LoginTokenData accountData);
         AccountData LoginGameCenter(LoginGameCenterData accountData);
         AccountData CreateAccount(CreateAccountData createAccountData);
@@ -31,7 +33,7 @@ namespace AccountServer.Provider
 
         // Admin functions (AccountWeb). The caller must check the OAuth2 client first.
         bool IsAdminClient(IEnumerable<string> audiences);
-        AdminUserListData AdminSearchUsers(string query);
+        AdminUserListData AdminSearchUsers(string query, uint flags);
         AdminUserData AdminGetUser(uint accountId);
         AdminUserData AdminUpdateUser(AdminUpdateUserData data);
         AdminUserData AdminSetPassword(AdminSetPasswordData data);
@@ -126,26 +128,67 @@ namespace AccountServer.Provider
 
         public AccountData LoginAccount(LoginData loginData)
         {
+            return LoginWithPassword(loginData, "account", requireAdmin: false);
+        }
+
+        public AccountData LoginAdmin(LoginData loginData)
+        {
+            return LoginWithPassword(loginData, "admin", requireAdmin: true);
+        }
+
+        // Username/password login. The password is checked before the flags, so a caller without the
+        // right password cannot find out whether an account is blocked or an admin.
+        private AccountData LoginWithPassword(LoginData loginData, string kind, bool requireAdmin)
+        {
             var logName = ForLog(loginData?.username);
+            if (loginData == null || string.IsNullOrEmpty(loginData.username) || string.IsNullOrEmpty(loginData.password))
+            {
+                _logger.LogWarning($"Login failed ({kind}) for '{logName}' from {RemoteIp()}: invalid data");
+                return AccountData.Error(AccountData.ErrorCode.ErrorInData);
+            }
+
             InternalAccountData accountData = _repository.GetAccountWithUsername(loginData.username);
             if ( accountData == null )
             {
-                _logger.LogWarning($"Login failed (account) for '{logName}' from {RemoteIp()}: user does not exist");
+                _logger.LogWarning($"Login failed ({kind}) for '{logName}' from {RemoteIp()}: user does not exist");
                 return AccountData.Error( AccountData.ErrorCode.UserDoesNotExist);
             }
 
             var plainPassword = DFCrypt.DecryptInput(loginData.password);
-
             string encryptedPassword = generateHash(plainPassword, accountData.salt);
-            if ( accountData != null && accountData.password == encryptedPassword )
+            if ( accountData.password != encryptedPassword )
             {
-                _repository.UpdateLastLogin(accountData.id);
-                string token = CreateToken(accountData.id);
-                _logger.LogInfo($"Login succeeded (account) for '{logName}' (account {accountData.id}) from {RemoteIp()}");
-                return new AccountData(accountData.id, accountData.nickname, token, accountData.flags);
+                _logger.LogWarning($"Login failed ({kind}) for '{logName}' (account {accountData.id}) from {RemoteIp()}: wrong password");
+                return AccountData.Error( AccountData.ErrorCode.WrongPassword);
             }
-            _logger.LogWarning($"Login failed (account) for '{logName}' (account {accountData.id}) from {RemoteIp()}: wrong password");
-            return AccountData.Error( AccountData.ErrorCode.WrongPassword);
+
+            var refused = RefuseLogin(accountData, kind, requireAdmin);
+            if ( refused != null )
+            {
+                return refused;
+            }
+
+            _repository.UpdateLastLogin(accountData.id);
+            string token = CreateToken(accountData.id);
+            _logger.LogInfo($"Login succeeded ({kind}) for '{logName}' (account {accountData.id}) from {RemoteIp()}");
+            return new AccountData(accountData.id, accountData.nickname, token, accountData.flags);
+        }
+
+        // Returns an error if the flags of an (authenticated) account do not allow this login, otherwise null.
+        private AccountData RefuseLogin(InternalAccountData accountData, string kind, bool requireAdmin = false)
+        {
+            var flags = (UserFlags)accountData.flags;
+            if ( flags.HasFlag(UserFlags.Blocked) )
+            {
+                _logger.LogWarning($"Login failed ({kind}) for account {accountData.id} from {RemoteIp()}: account is blocked");
+                return AccountData.Error(AccountData.ErrorCode.UserBlocked);
+            }
+            if ( requireAdmin && !flags.HasFlag(UserFlags.Admin) )
+            {
+                _logger.LogWarning($"Login failed ({kind}) for account {accountData.id} from {RemoteIp()}: account is not an admin");
+                return AccountData.Error(AccountData.ErrorCode.NotAdmin);
+            }
+            return null;
         }
 
         public AccountData LoginToken(LoginTokenData loginTokenData)
@@ -155,6 +198,12 @@ namespace AccountServer.Provider
                 var accountData = _repository.GetAccountWithToken(loginTokenData.token);
                 if ( accountData != null )
                 {
+                    var refused = RefuseLogin(accountData, "token");
+                    if ( refused != null )
+                    {
+                        return refused;
+                    }
+
                     _repository.UpdateLastLogin(accountData.id);
                     string token = CreateToken(accountData.id);
                     _logger.LogInfo($"Login succeeded (token) for account {accountData.id} from {RemoteIp()}");
@@ -177,6 +226,12 @@ namespace AccountServer.Provider
             InternalAccountData accountData = _repository.GetAccountWithUsername(loginData.username);
             if (accountData != null)
             {
+                var refused = RefuseLogin(accountData, "gamecenter");
+                if ( refused != null )
+                {
+                    return refused;
+                }
+
                 _repository.UpdateLastLogin(accountData.id);
                 string token = CreateToken(accountData.id);
                 _logger.LogInfo($"Login succeeded (gamecenter) for '{ForLog(loginData.username)}' (account {accountData.id}) from {RemoteIp()}");
@@ -337,9 +392,13 @@ namespace AccountServer.Provider
             return false;
         }
 
-        public AdminUserListData AdminSearchUsers(string query)
+        public AdminUserListData AdminSearchUsers(string query, uint flags)
         {
-            return new AdminUserListData { users = _repository.SearchAccounts(query ?? "", AdminSearchLimit) };
+            if ((flags & ~(uint)UserFlags.All) != 0)
+            {
+                return AdminUserListData.Error(AccountData.ErrorCode.ErrorInData);
+            }
+            return new AdminUserListData { users = _repository.SearchAccounts(query ?? "", flags, AdminSearchLimit) };
         }
 
         public AdminUserData AdminGetUser(uint accountId)
@@ -375,7 +434,13 @@ namespace AccountServer.Provider
                 }
             }
 
-            _repository.UpdateAccount(account.id, nickname, VerifyEmail(data.email?.Trim()));
+            var flags = data.flags ?? account.flags;
+            if ((flags & ~(uint)UserFlags.All) != 0)
+            {
+                return AdminUserData.Error(AccountData.ErrorCode.ErrorInData);
+            }
+
+            _repository.UpdateAccount(account.id, nickname, VerifyEmail(data.email?.Trim()), flags);
             _logger.LogInfo($"Admin updated account {account.id}");
             return _repository.GetAdminAccount(account.id);
         }

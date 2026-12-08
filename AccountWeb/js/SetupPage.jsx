@@ -19,8 +19,8 @@ export default function SetupPage({ theme, onThemeChange, configFile }) {
         <section className="rounded-lg border-2 border-amber-400 bg-amber-50 p-4 text-sm dark:border-amber-600 dark:bg-amber-950">
           <h2 className="mb-1 font-semibold">First-run setup</h2>
           <p>
-            No admin users are configured yet. Create the first account here; it will become the admin once you add
-            it to <code>AdminUsers</code>. Setup closes as soon as one account has been created.
+            No admin users are configured yet. Create the first account here; it gets the Admin flag and will become
+            the admin once you add it to <code>AdminUsers</code>. Setup closes as soon as one account has been created.
           </p>
         </section>
         {created ? (

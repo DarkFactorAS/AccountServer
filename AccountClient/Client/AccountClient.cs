@@ -15,6 +15,8 @@ namespace AccountClientModule.Client
     {
         void SetAuthCredentials(string clientId, string clientSecret, string scope);
         AccountData LoginAccount(LoginData accountData);
+        /// <summary>Like LoginAccount, but fails with ErrorCode.NotAdmin unless the account has the Admin flag.</summary>
+        AccountData LoginAdmin(LoginData accountData);
         AccountData LoginToken(LoginTokenData accountData);
         AccountData LoginGameCenter(LoginGameCenterData accountData);
         AccountData CreateAccount(CreateAccountData createAccountData);
@@ -24,6 +26,8 @@ namespace AccountClientModule.Client
 
         // Admin functions. Only work for OAuth2 clients listed in the AccountServer's AdminClients.
         AdminUserListData AdminSearchUsers(string query);
+        /// <summary>Only accounts that have all the given UserFlags bits (0 = no filter).</summary>
+        AdminUserListData AdminSearchUsers(string query, uint flags);
         AdminUserData AdminGetUser(uint accountId);
         AdminUserData AdminUpdateUser(AdminUpdateUserData data);
         /// <summary>Password must be encrypted with DFCrypt.EncryptInput.</summary>
@@ -49,6 +53,12 @@ namespace AccountClientModule.Client
         public AccountData LoginAccount(LoginData loginData)
         {
             var result = Task.Run(async () => await _restClient.LoginAccount(loginData)).Result;
+            return ConvertFromRestData(result);
+        }
+
+        public AccountData LoginAdmin(LoginData loginData)
+        {
+            var result = Task.Run(async () => await _restClient.LoginAdmin(loginData)).Result;
             return ConvertFromRestData(result);
         }
     
@@ -110,7 +120,12 @@ namespace AccountClientModule.Client
 
         public AdminUserListData AdminSearchUsers(string query)
         {
-            var data = new AdminSearchUsersData { query = query ?? string.Empty };
+            return AdminSearchUsers(query, 0);
+        }
+
+        public AdminUserListData AdminSearchUsers(string query, uint flags)
+        {
+            var data = new AdminSearchUsersData { query = query ?? string.Empty, flags = flags };
             var result = Task.Run(async () => await _restClient.AdminSearchUsers(data)).Result;
             return ConvertAdmin(result, (code, message) => new AdminUserListData { errorCode = code, errorMessage = message });
         }

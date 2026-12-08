@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { apiFetch, errorMessage } from "./auth.jsx";
 import { Field } from "./CreateUserPanel.jsx";
-import { NICKNAME_PATTERN, PASSWORD_HINT, passwordProblem } from "./constants.js";
+import { NICKNAME_PATTERN, PASSWORD_HINT, USER_FLAGS, passwordProblem } from "./constants.js";
 
 function formatDate(value) {
   const date = new Date(value);
@@ -16,7 +16,7 @@ function Message({ error, success }) {
 
 // Edit details and set a new password for one account. onSaved(user) gets the updated account.
 export default function EditUserPanel({ user, onSaved, onClose }) {
-  const [details, setDetails] = useState({ nickname: user.nickname, email: user.email });
+  const [details, setDetails] = useState({ nickname: user.nickname, email: user.email, flags: user.flags ?? 0 });
   const [detailsState, setDetailsState] = useState({ busy: false, error: null, success: null });
   const [password, setPassword] = useState({ password: "", confirm: "" });
   const [passwordState, setPasswordState] = useState({ busy: false, error: null, success: null });
@@ -36,7 +36,7 @@ export default function EditUserPanel({ user, onSaved, onClose }) {
       const response = await apiFetch(`/api/accounts/${user.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nickname, email: details.email.trim() }),
+        body: JSON.stringify({ nickname, email: details.email.trim(), flags: details.flags }),
       });
       if (!response.ok) {
         setDetailsState({ busy: false, error: await errorMessage(response, `Could not save (${response.status}).`), success: null });
@@ -88,6 +88,19 @@ export default function EditUserPanel({ user, onSaved, onClose }) {
           value={details.nickname} onChange={(e) => setDetails((d) => ({ ...d, nickname: e.target.value }))} />
         <Field id={`${id}-email`} label="Email" type="email" maxLength={100} autoComplete="off"
           value={details.email} onChange={(e) => setDetails((d) => ({ ...d, email: e.target.value }))} />
+        <fieldset>
+          <legend className="mb-1 block text-sm font-semibold">Flags</legend>
+          <div className="space-y-1">
+            {USER_FLAGS.map((flag) => (
+              <label key={flag.bit} htmlFor={`${id}-flag-${flag.bit}`} className="flex items-center gap-2 text-sm">
+                <input id={`${id}-flag-${flag.bit}`} type="checkbox"
+                  checked={(details.flags & flag.bit) !== 0}
+                  onChange={(e) => setDetails((d) => ({ ...d, flags: e.target.checked ? d.flags | flag.bit : d.flags & ~flag.bit }))} />
+                {flag.name}
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <Message {...detailsState} />
         <div className="flex justify-end">
           <button type="submit" disabled={detailsState.busy}
