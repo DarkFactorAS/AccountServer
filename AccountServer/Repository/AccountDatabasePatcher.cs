@@ -62,6 +62,22 @@ namespace AccountServer.Repository
 
             _dbPatcher.Patch(PATCHER, 8, ServerOAuth2Repository.GetCreateTableString());
 
+            // Lookup table for the bits of users.flags (bitmask: a user can have several, e.g. 5 = Admin|Blocked)
+            _dbPatcher.Patch(PATCHER, 9, "CREATE TABLE `user_flags` ("
+            + " `id` int(11) NOT NULL, "
+            + " `name` varchar(50) NOT NULL DEFAULT '', "
+            + " PRIMARY KEY (`id`), "
+            + " UNIQUE KEY `uq_user_flags_name` (`name`)"
+            + ")"
+            );
+
+            _dbPatcher.Patch(PATCHER, 10, "INSERT INTO `user_flags` (`id`, `name`) VALUES"
+            + " (0, 'None'),"
+            + " (1, 'Admin'),"
+            + " (2, 'Editor'),"
+            + " (4, 'Blocked');"
+            );
+
             return _dbPatcher.Successful();
         }
     }
