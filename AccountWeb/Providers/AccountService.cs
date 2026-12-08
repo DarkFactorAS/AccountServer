@@ -68,6 +68,9 @@ public sealed class AccountService(IAccountClient accountClient, IConfigurationH
                     AccountResultStatus.InvalidCredentials, Error: "Invalid username or password.", LogReason: "user does not exist"),
                 AccountData.ErrorCode.WrongPassword => new AccountResult(
                     AccountResultStatus.InvalidCredentials, Error: "Invalid username or password.", LogReason: "wrong password"),
+                // Only returned after the password was accepted, so it is safe to tell the user.
+                AccountData.ErrorCode.UserBlocked => new AccountResult(
+                    AccountResultStatus.InvalidCredentials, Error: "This account is blocked.", LogReason: "account is blocked"),
                 // Anything else (including transport errors the client maps to an error code) is a server problem.
                 _ => new AccountResult(AccountResultStatus.Unavailable, LogReason: $"account server returned {data.errorCode}"),
             },

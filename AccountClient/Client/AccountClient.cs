@@ -15,6 +15,8 @@ namespace AccountClientModule.Client
     {
         void SetAuthCredentials(string clientId, string clientSecret, string scope);
         AccountData LoginAccount(LoginData accountData);
+        /// <summary>Like LoginAccount, but fails with ErrorCode.NotAdmin unless the account has the Admin flag.</summary>
+        AccountData LoginAdmin(LoginData accountData);
         AccountData LoginToken(LoginTokenData accountData);
         AccountData LoginGameCenter(LoginGameCenterData accountData);
         AccountData CreateAccount(CreateAccountData createAccountData);
@@ -49,6 +51,12 @@ namespace AccountClientModule.Client
         public AccountData LoginAccount(LoginData loginData)
         {
             var result = Task.Run(async () => await _restClient.LoginAccount(loginData)).Result;
+            return ConvertFromRestData(result);
+        }
+
+        public AccountData LoginAdmin(LoginData loginData)
+        {
+            var result = Task.Run(async () => await _restClient.LoginAdmin(loginData)).Result;
             return ConvertFromRestData(result);
         }
     

@@ -40,6 +40,14 @@ namespace AccountServer.Controllers
             return _provider.LoginAccount(loginData);
         }
 
+        // Like LoginAccount, but fails with NotAdmin unless the account has the Admin flag.
+        [HttpPut]
+        [Route("LoginAdmin")]
+        public AccountData LoginAdmin(LoginData loginData)
+        {
+            return _provider.LoginAdmin(loginData);
+        }
+
         [HttpPut]
         [Route("LoginToken")]
         public AccountData LoginToken(LoginTokenData tokenData)
