@@ -373,14 +373,23 @@ namespace AccountServer.Provider
 
             var hashedPassword = generateHash(plainPassword, accountData.salt);
 
-            // Set new password
+            // Set new password and clear the MustChangePassword flag (if set) as one unit:
+            // if clearing the flag fails, restore the previous password so the account is
+            // never left with a new password but still flagged.
             _repository.SetNewPassword(accountId, hashedPassword);
+            try
+            {
+                _repository.ClearFlag(accountId, (uint)UserFlags.MustChangePassword);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning($"Password reset for account {accountId} failed while clearing MustChangePassword, restoring previous password: {ex.Message}");
+                _repository.SetNewPassword(accountId, accountData.password);
+                return ReturnData.ErrorMessage( ReturnData.ReturnCode.ErrorInData );
+            }
 
             // Drop saved login tokens so sessions from before the reset can't be reused
             _repository.DeleteTokens(accountId);
-
-            // The password has been changed, so the MustChangePassword flag (if set) is cleared
-            _repository.ClearFlag(accountId, (uint)UserFlags.MustChangePassword);
 
             return ReturnData.OKMessage();
         }
