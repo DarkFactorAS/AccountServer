@@ -376,6 +376,9 @@ namespace AccountServer.Provider
             // Set new password
             _repository.SetNewPassword(accountId, hashedPassword);
 
+            // Drop saved login tokens so sessions from before the reset can't be reused
+            _repository.DeleteTokens(accountId);
+
             // The password has been changed, so the MustChangePassword flag (if set) is cleared
             _repository.ClearFlag(accountId, (uint)UserFlags.MustChangePassword);
 
