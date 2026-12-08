@@ -43,7 +43,7 @@ public interface IAccountService
 
     Task<AccountResult> GetUserAsync(uint accountId, CancellationToken cancellationToken);
 
-    Task<AccountResult> UpdateUserAsync(uint accountId, string nickname, string? email, CancellationToken cancellationToken);
+    Task<AccountResult> UpdateUserAsync(uint accountId, string nickname, string? email, uint? flags, CancellationToken cancellationToken);
 
     Task<AccountResult> SetPasswordAsync(uint accountId, string password, CancellationToken cancellationToken);
 }
@@ -102,10 +102,11 @@ public sealed class AccountService(IAccountClient accountClient, IConfigurationH
         CallAsync("AdminGetUser", client => client.AdminGetUser(accountId), UserResult, cancellationToken);
 
     public Task<AccountResult> UpdateUserAsync(
-        uint accountId, string nickname, string? email, CancellationToken cancellationToken) =>
+        uint accountId, string nickname, string? email, uint? flags, CancellationToken cancellationToken) =>
         CallAsync(
             "AdminUpdateUser",
-            client => client.AdminUpdateUser(new AdminUpdateUserData { id = accountId, nickname = nickname, email = email ?? string.Empty }),
+            client => client.AdminUpdateUser(
+                new AdminUpdateUserData { id = accountId, nickname = nickname, email = email ?? string.Empty, flags = flags }),
             UserResult,
             cancellationToken);
 

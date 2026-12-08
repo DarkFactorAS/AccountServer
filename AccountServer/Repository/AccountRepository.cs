@@ -23,7 +23,7 @@ namespace AccountServer.Repository
         // Admin functions (AccountWeb)
         List<AdminUserData> SearchAccounts(string query, int limit);
         AdminUserData GetAdminAccount(uint accountId);
-        void UpdateAccount(uint accountId, string nickname, string email);
+        void UpdateAccount(uint accountId, string nickname, string email, uint flags);
         void SetPasswordAndSalt(uint accountId, string password, byte[] salt);
         void DeleteTokens(uint accountId);
     }
@@ -234,13 +234,14 @@ namespace AccountServer.Repository
             };
         }
 
-        public void UpdateAccount(uint accountId, string nickname, string email)
+        public void UpdateAccount(uint accountId, string nickname, string email, uint flags)
         {
-            var sql = @"update users set nickname = @nickname, email = @email, updated = now() where id = @accountId";
+            var sql = @"update users set nickname = @nickname, email = @email, flags = @flags, updated = now() where id = @accountId";
             using (var cmd = _connection.CreateCommand(sql))
             {
                 cmd.AddParameter("@nickname", nickname);
                 cmd.AddParameter("@email", email);
+                cmd.AddParameter("@flags", flags);
                 cmd.AddParameter("@accountId", accountId);
                 cmd.ExecuteNonQuery();
             }

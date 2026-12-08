@@ -27,6 +27,7 @@ public static class AccountEndpoints
         username = user.username,
         nickname = user.nickname,
         email = user.email,
+        flags = user.flags,
         loginType = user.logintype switch { 1 => "DarkFactor", 2 => "GameCenter", _ => "Unknown" },
         created = user.created,
         lastLogin = user.lastlogin,
@@ -52,7 +53,8 @@ public static class AccountEndpoints
         return result.Status == AccountResultStatus.Ok ? Results.Ok(ToDto(result.User!)) : ErrorResult(result);
     }
 
-    public sealed record UpdateUserRequest(string? Nickname, string? Email);
+    // Flags is the users.flags bitmask (see UserFlags). Left out, the flags are not changed.
+    public sealed record UpdateUserRequest(string? Nickname, string? Email, uint? Flags);
 
     internal static async Task<IResult> UpdateAsync(
         uint id, UpdateUserRequest? request, IAccountService accounts, HttpContext http, CancellationToken cancellationToken)
@@ -69,13 +71,21 @@ public static class AccountEndpoints
             return Results.BadRequest(new { error = $"Fields can be at most {MaxFieldLength} characters." });
         }
 
-        var result = await accounts.UpdateUserAsync(id, nickname, email, cancellationToken);
+        if (request!.Flags is uint flags && (flags & ~(uint)UserFlags.All) != 0)
+        {
+            return Results.BadRequest(new { error = "Unknown user flag." });
+        }
+
+        var result = await accounts.UpdateUserAsync(id, nickname, email, request.Flags, cancellationToken);
         if (result.Status != AccountResultStatus.Ok)
         {
             return ErrorResult(result);
         }
 
-        DFLogger.LogOutput(DFLogLevel.INFO, "UpdateAccount", $"Account {id} updated by '{http.User.Identity?.Name}'.");
+        DFLogger.LogOutput(
+            DFLogLevel.INFO,
+            "UpdateAccount",
+            $"Account {id} updated by '{http.User.Identity?.Name}' (flags: {(UserFlags)result.User!.flags}).");
         return Results.Ok(ToDto(result.User!));
     }
 

@@ -375,7 +375,13 @@ namespace AccountServer.Provider
                 }
             }
 
-            _repository.UpdateAccount(account.id, nickname, VerifyEmail(data.email?.Trim()));
+            var flags = data.flags ?? account.flags;
+            if ((flags & ~(uint)UserFlags.All) != 0)
+            {
+                return AdminUserData.Error(AccountData.ErrorCode.ErrorInData);
+            }
+
+            _repository.UpdateAccount(account.id, nickname, VerifyEmail(data.email?.Trim()), flags);
             _logger.LogInfo($"Admin updated account {account.id}");
             return _repository.GetAdminAccount(account.id);
         }

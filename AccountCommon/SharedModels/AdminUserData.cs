@@ -50,6 +50,9 @@ namespace AccountCommon.SharedModel
         public uint id { get; set; }
         public string nickname { get; set; } = string.Empty;
         public string email { get; set; } = string.Empty;
+
+        /// <summary>New value for users.flags (see <see cref="UserFlags"/>). Null leaves the flags unchanged.</summary>
+        public uint? flags { get; set; }
     }
 
     public class AdminSetPasswordData
