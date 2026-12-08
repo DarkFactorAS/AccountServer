@@ -53,6 +53,8 @@ namespace AccountServer
                     return;
                 }
 
+                StartupReport.LogOAuth2Clients();
+
                 builder.Run();
             }
             catch (Exception ex)
