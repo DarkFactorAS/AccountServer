@@ -14,6 +14,7 @@ export const USER_FLAGS = [
   { bit: 1, name: "Admin", labelClass: "bg-sky-100 text-sky-800 dark:bg-sky-900 dark:text-sky-200" },
   { bit: 2, name: "Editor", labelClass: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200" },
   { bit: 4, name: "Blocked", labelClass: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" },
+  { bit: 8, name: "MustChangePassword", labelClass: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200" },
 ];
 
 export const PASSWORD_HINT = `${PASSWORD_MIN}-${PASSWORD_MAX} characters: A-Z, 0-9 and %*()`;

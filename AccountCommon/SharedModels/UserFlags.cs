@@ -13,7 +13,9 @@ namespace AccountCommon.SharedModel
         Admin = 1,
         Editor = 2,
         Blocked = 4,
+        // The account must set a new password (reset password flow) before it can log in again.
+        MustChangePassword = 8,
 
-        All = Admin | Editor | Blocked
+        All = Admin | Editor | Blocked | MustChangePassword
     }
 }

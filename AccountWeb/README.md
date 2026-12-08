@@ -19,7 +19,9 @@ AccountServer endpoint and the OAuth2 client credentials AccountWeb uses to call
 
 To sign in, an account must be listed in `AdminUsers` **and** have the `Admin` flag in the
 account database (users.flags bit 1). AccountWeb signs in through the AccountServer's
-`LoginAdmin` API, which also refuses accounts with the `Blocked` flag.
+`LoginAdmin` API, which also refuses accounts with the `Blocked` flag or the `MustChangePassword`
+flag (users.flags bit 8). A `MustChangePassword` account has to reset its password through the
+reset-password flow first, which clears the flag.
 
 ```json
 "AdminUsers": [ "alice", "bob" ]
