@@ -34,14 +34,20 @@ public static class AccountEndpoints
         numLogins = user.numlogins,
     };
 
-    internal static async Task<IResult> SearchAsync(string? query, IAccountService accounts, CancellationToken cancellationToken)
+    internal static async Task<IResult> SearchAsync(
+        string? query, uint? flags, IAccountService accounts, CancellationToken cancellationToken)
     {
         if ((query?.Length ?? 0) > MaxFieldLength)
         {
             return Results.BadRequest(new { error = $"Search can be at most {MaxFieldLength} characters." });
         }
 
-        var result = await accounts.SearchUsersAsync(query?.Trim(), cancellationToken);
+        if (((flags ?? 0) & ~(uint)UserFlags.All) != 0)
+        {
+            return Results.BadRequest(new { error = "Unknown user flag." });
+        }
+
+        var result = await accounts.SearchUsersAsync(query?.Trim(), flags ?? 0, cancellationToken);
         return result.Status == AccountResultStatus.Ok
             ? Results.Ok((result.Users ?? []).Select(ToDto))
             : ErrorResult(result);

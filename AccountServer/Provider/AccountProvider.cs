@@ -33,7 +33,7 @@ namespace AccountServer.Provider
 
         // Admin functions (AccountWeb). The caller must check the OAuth2 client first.
         bool IsAdminClient(IEnumerable<string> audiences);
-        AdminUserListData AdminSearchUsers(string query);
+        AdminUserListData AdminSearchUsers(string query, uint flags);
         AdminUserData AdminGetUser(uint accountId);
         AdminUserData AdminUpdateUser(AdminUpdateUserData data);
         AdminUserData AdminSetPassword(AdminSetPasswordData data);
@@ -392,9 +392,13 @@ namespace AccountServer.Provider
             return false;
         }
 
-        public AdminUserListData AdminSearchUsers(string query)
+        public AdminUserListData AdminSearchUsers(string query, uint flags)
         {
-            return new AdminUserListData { users = _repository.SearchAccounts(query ?? "", AdminSearchLimit) };
+            if ((flags & ~(uint)UserFlags.All) != 0)
+            {
+                return AdminUserListData.Error(AccountData.ErrorCode.ErrorInData);
+            }
+            return new AdminUserListData { users = _repository.SearchAccounts(query ?? "", flags, AdminSearchLimit) };
         }
 
         public AdminUserData AdminGetUser(uint accountId)

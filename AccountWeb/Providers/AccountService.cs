@@ -39,7 +39,8 @@ public interface IAccountService
         string username, string password, string nickname, string? email, CancellationToken cancellationToken);
 
     /// <summary>Finds accounts by username, nickname or email (newest first, at most 50).</summary>
-    Task<AccountResult> SearchUsersAsync(string? query, CancellationToken cancellationToken);
+    /// <summary>With <paramref name="flags"/> set, only accounts that have all those UserFlags bits.</summary>
+    Task<AccountResult> SearchUsersAsync(string? query, uint flags, CancellationToken cancellationToken);
 
     Task<AccountResult> GetUserAsync(uint accountId, CancellationToken cancellationToken);
 
@@ -92,10 +93,10 @@ public sealed class AccountService(IAccountClient accountClient, IConfigurationH
                 : Failure(data.errorCode, data.errorMessage),
             cancellationToken);
 
-    public Task<AccountResult> SearchUsersAsync(string? query, CancellationToken cancellationToken) =>
+    public Task<AccountResult> SearchUsersAsync(string? query, uint flags, CancellationToken cancellationToken) =>
         CallAsync(
             "AdminSearchUsers",
-            client => client.AdminSearchUsers(query ?? string.Empty),
+            client => client.AdminSearchUsers(query ?? string.Empty, flags),
             data => data.errorCode == AccountData.ErrorCode.OK
                 ? new AccountResult(AccountResultStatus.Ok, Users: data.users ?? [])
                 : Failure(data.errorCode, data.errorMessage),

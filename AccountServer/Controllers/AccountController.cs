@@ -107,7 +107,7 @@ namespace AccountServer.Controllers
             {
                 return AdminUserListData.Error(AccountData.ErrorCode.NotAuthorized);
             }
-            return _provider.AdminSearchUsers(data?.query);
+            return _provider.AdminSearchUsers(data?.query, data?.flags ?? 0);
         }
 
         [HttpPut]

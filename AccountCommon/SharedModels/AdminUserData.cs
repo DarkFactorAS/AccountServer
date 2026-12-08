@@ -38,6 +38,9 @@ namespace AccountCommon.SharedModel
     {
         /// <summary>Matches username, nickname or email (substring). Empty lists the newest accounts.</summary>
         public string query { get; set; } = string.Empty;
+
+        /// <summary>Only accounts that have all these bits of users.flags (see <see cref="UserFlags"/>). 0 = no filter.</summary>
+        public uint flags { get; set; }
     }
 
     public class AdminGetUserData
