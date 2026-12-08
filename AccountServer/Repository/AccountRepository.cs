@@ -19,6 +19,7 @@ namespace AccountServer.Repository
         void PurgeOldTokens(uint userId, uint days);
         string SaveToken( uint userId, string token );
         void SetNewPassword( uint userId, string password );
+        void ClearFlag( uint accountId, uint flag );
 
         // Admin functions (AccountWeb)
         List<AdminUserData> SearchAccounts(string query, uint flags, int limit);
@@ -157,6 +158,17 @@ namespace AccountServer.Repository
             {
                 cmd.AddParameter("@userid", userId);
                 cmd.AddParameter("@days", days);
+                cmd.ExecuteNonQuery();
+            }
+        }
+
+        public void ClearFlag(uint accountId, uint flag)
+        {
+            var sql = @"update users set flags = flags & ~@flag, updated = now() where id = @accountId";
+            using (var cmd = _connection.CreateCommand(sql))
+            {
+                cmd.AddParameter("@flag", flag);
+                cmd.AddParameter("@accountId", accountId);
                 cmd.ExecuteNonQuery();
             }
         }

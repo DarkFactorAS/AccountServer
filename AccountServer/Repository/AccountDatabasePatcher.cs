@@ -78,6 +78,10 @@ namespace AccountServer.Repository
             + " (4, 'Blocked');"
             );
 
+            _dbPatcher.Patch(PATCHER, 11, "INSERT INTO `user_flags` (`id`, `name`) VALUES"
+            + " (8, 'MustChangePassword');"
+            );
+
             return _dbPatcher.Successful();
         }
     }

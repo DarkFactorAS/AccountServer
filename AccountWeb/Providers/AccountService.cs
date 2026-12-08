@@ -80,6 +80,9 @@ public sealed class AccountService(IAccountClient accountClient, IConfigurationH
                     AccountResultStatus.InvalidCredentials, Error: "This account is blocked.", LogReason: "account is blocked"),
                 AccountData.ErrorCode.NotAdmin => new AccountResult(
                     AccountResultStatus.Forbidden, Error: AccountEndpoints.NotAllowedMessage, LogReason: "account does not have the Admin flag"),
+                // Only returned after the password was accepted, so it is safe to tell the user.
+                AccountData.ErrorCode.MustChangePassword => new AccountResult(
+                    AccountResultStatus.InvalidCredentials, Error: "You must change your password before you can log in.", LogReason: "account must change password"),
                 // Anything else (including transport errors the client maps to an error code) is a server problem.
                 _ => new AccountResult(AccountResultStatus.Unavailable, LogReason: $"account server returned {data.errorCode}"),
             },

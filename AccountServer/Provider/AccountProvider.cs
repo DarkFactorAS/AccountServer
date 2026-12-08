@@ -183,6 +183,11 @@ namespace AccountServer.Provider
                 _logger.LogWarning($"Login failed ({kind}) for account {accountData.id} from {RemoteIp()}: account is blocked");
                 return AccountData.Error(AccountData.ErrorCode.UserBlocked);
             }
+            if ( flags.HasFlag(UserFlags.MustChangePassword) )
+            {
+                _logger.LogWarning($"Login failed ({kind}) for account {accountData.id} from {RemoteIp()}: account must change password");
+                return AccountData.Error(AccountData.ErrorCode.MustChangePassword);
+            }
             if ( requireAdmin && !flags.HasFlag(UserFlags.Admin) )
             {
                 _logger.LogWarning($"Login failed ({kind}) for account {accountData.id} from {RemoteIp()}: account is not an admin");
@@ -370,6 +375,9 @@ namespace AccountServer.Provider
 
             // Set new password
             _repository.SetNewPassword(accountId, hashedPassword);
+
+            // The password has been changed, so the MustChangePassword flag (if set) is cleared
+            _repository.ClearFlag(accountId, (uint)UserFlags.MustChangePassword);
 
             return ReturnData.OKMessage();
         }

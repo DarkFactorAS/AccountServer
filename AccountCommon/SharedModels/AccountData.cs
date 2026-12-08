@@ -26,7 +26,9 @@ namespace AccountCommon.SharedModel
             // The account has the Blocked flag and cannot log in.
             UserBlocked,
             // LoginAdmin: the account does not have the Admin flag.
-            NotAdmin
+            NotAdmin,
+            // The account has the MustChangePassword flag and must reset its password before logging in.
+            MustChangePassword
         }
 
         public uint id { get; set; }
@@ -93,6 +95,8 @@ namespace AccountCommon.SharedModel
                     return "This account is blocked";
                 case ErrorCode.NotAdmin:
                     return "This account is not an admin";
+                case ErrorCode.MustChangePassword:
+                    return "You must change your password before you can log in";
             }
 
             return "Unknown error";
