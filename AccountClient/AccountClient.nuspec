@@ -5,6 +5,8 @@
     <version>1.6.0</version>
     <authors>Thor Richard Hanssen</authors>
     <description>Package Description</description>
+    <projectUrl>https://github.com/DarkFactorAS/AccountServer</projectUrl>
+    <repository type="git" url="https://github.com/DarkFactorAS/AccountServer.git" />
     <dependencies>
       <group targetFramework="net10.0">
         <dependency id="DarkFactor.Common.Lib" version="1.11.0" exclude="Build,Analyzers" />
