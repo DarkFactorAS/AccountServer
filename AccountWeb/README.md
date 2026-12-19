@@ -105,3 +105,34 @@ docker build -f AccountWeb/Dockerfile --secret id=nuget_username,env=NUGET_USERN
 ```
 
 or `docker compose up accountweb` from the repository root (port 5101).
+
+## Testing and coverage
+
+Run the .NET tests (AccountCommon, AccountClient, AccountServer and AccountWeb) from the repository root:
+
+```sh
+dotnet test AccountServer.sln
+```
+
+Run the React tests (Vitest) in `AccountWeb`:
+
+```sh
+cd AccountWeb
+npm run test
+```
+
+Run everything with coverage:
+
+```sh
+./coverage.sh
+```
+
+The script runs the .NET and React tests with coverage and merges them with ReportGenerator. The
+HTML report is written to `coverage/index.html` and the text summary to `coverage/Summary.txt`,
+with one line per module and a combined total.
+
+Excluded from coverage (see `coverlet.runsettings`): AccountTestClient, `Program.cs`, `Startup.cs`,
+plain DTOs (argument data, login/create-account models, `UserFlags`, AccountServer models),
+`AccountRepository`, `AccountDatabasePatcher` and the AccountServer `StartupReport`.
+
+CI publishes the coverage summary on each run. It does not enforce a coverage threshold.
