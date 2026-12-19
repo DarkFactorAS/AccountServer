@@ -17,6 +17,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AccountCommon.Tests", "tests\AccountCommon.Tests\AccountCommon.Tests.csproj", "{9EADF309-88BB-4017-A9BB-CC7713C2136A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AccountWeb.Tests", "tests\AccountWeb.Tests\AccountWeb.Tests.csproj", "{4832434E-3C76-4EBB-BCAD-12A4F363150B}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AccountClient.Tests", "tests\AccountClient.Tests\AccountClient.Tests.csproj", "{3FD96F8F-7611-4050-83AA-75A7F3A72FBC}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AccountServer.Tests", "tests\AccountServer.Tests\AccountServer.Tests.csproj", "{68143489-2405-4661-AE56-75ED2F4C81C2}"
