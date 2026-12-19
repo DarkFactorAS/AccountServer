@@ -22,6 +22,14 @@ on:
     paths:
       - 'AccountServer/**'
       - 'AccountCommon/**'
+      - 'AccountClient/**'
+      - 'AccountWeb/**'
+      - 'tests/**'
+      - 'AccountServer.sln'
+      - 'coverlet.runsettings'
+      - 'NuGet.config'
+      - '.config/dotnet-tools.json'
+      - 'coverage.sh'
       - '.github/workflows/accountserver_ci.yml'
   workflow_dispatch:
   pull_request:
@@ -31,7 +39,7 @@ jobs:
   build:
 
     # Timeout for the job
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     runs-on: ubuntu-latest
 
@@ -57,3 +65,26 @@ jobs:
 
     - name: ${{ env.PROJECT_NAME }} - Build
       run: dotnet build ${{ env.PROJECT_NAME }}.csproj --no-restore --configuration ${{ env.CONFIGURATION }}
+
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: npm
+        cache-dependency-path: AccountWeb/package-lock.json
+
+    - name: Tests and coverage
+      run: bash ./coverage.sh
+      working-directory: .
+
+    - name: Publish coverage summary
+      if: always()
+      run: cat coverage/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+      working-directory: .
+
+    - name: Upload coverage report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report
+        path: coverage/
