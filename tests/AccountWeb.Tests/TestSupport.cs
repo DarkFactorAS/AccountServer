@@ -15,7 +15,7 @@ public sealed class LoggerFixture
     }
 }
 
-[CollectionDefinition(Name)]
+[CollectionDefinition(LoggerCollection.Name)]
 public sealed class LoggerCollection : ICollectionFixture<LoggerFixture>
 {
     public const string Name = "Logger";
