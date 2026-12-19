@@ -15,6 +15,9 @@
     <ProjectReference Include="..\AccountCommon\AccountCommon.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="AccountWeb.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Remove="Config/appsettings.Template.json" />
     <Content Update="Config/appsettings.*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
