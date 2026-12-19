@@ -84,6 +84,9 @@ public class AccountControllerTests
         Assert.Equal(AccountData.ErrorCode.NotAuthorized, c.AdminUpdateUser(new AdminUpdateUserData()).errorCode);
         Assert.Equal(AccountData.ErrorCode.NotAuthorized, c.AdminSetPassword(new AdminSetPasswordData()).errorCode);
         _provider.DidNotReceive().AdminSearchUsers(Arg.Any<string>(), Arg.Any<uint>());
+        _provider.DidNotReceive().AdminGetUser(Arg.Any<uint>());
+        _provider.DidNotReceive().AdminUpdateUser(Arg.Any<AdminUpdateUserData>());
+        _provider.DidNotReceive().AdminSetPassword(Arg.Any<AdminSetPasswordData>());
     }
 
     [Fact]
