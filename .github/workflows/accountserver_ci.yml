@@ -72,7 +72,6 @@ jobs:
         node-version: 22
         cache: npm
         cache-dependency-path: AccountWeb/package-lock.json
-      working-directory: .
 
     - name: Tests and coverage
       run: bash ./coverage.sh
@@ -89,4 +88,3 @@ jobs:
       with:
         name: coverage-report
         path: coverage/
-      working-directory: .
