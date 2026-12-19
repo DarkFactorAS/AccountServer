@@ -80,9 +80,25 @@ contributors working in this repository.
 - Before starting a Pull Request make sure all unittests and docker containers build and run
 
 
+## AI Skills
+
+- Shared AI skills and instructions live in the separate public repo AISkills
+  (https://github.com/DarkFactorAS/AISkills.git). They are included as a git
+  submodule at `.agents/skills`, tracking branch `main`.
+- Clone with `git clone --recurse-submodules <repo-url>`. For an existing
+  clone, run `git submodule update --init --recursive`.
+- Do not edit files under `.agents/skills` in this repository. Make changes in
+  the AISkills repo instead.
+- Dependabot (`.github/dependabot.yml`, `gitsubmodule`, weekly) opens PRs
+  prefixed `chore(ai-skills)` when AISkills `main` moves. Review and merge them
+  to update the pinned commit. To update by hand, run
+  `git submodule update --remote .agents/skills` and commit the new gitlink.
+- CI and the Docker builds do not fetch or use `.agents/skills`.
+
 ## Related Repositories
 
 - [Bots Client](https://github.com/DarkFactorAS/Bots.git)
+- [AISkills](https://github.com/DarkFactorAS/AISkills.git)
 
 ## Contact
 
