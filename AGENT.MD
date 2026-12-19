@@ -48,7 +48,7 @@ contributors working in this repository.
 - All configuration files are in the config folder.
 - Controllers, Providers, and Repositories are separated by folder.
 - Use tasks defined in tasks.json for build and run operations.
-- Automated tests are in DFWeb.FR.Tests and DFWeb.BE.Tests
+- Automated tests: .NET test projects are in tests/<Module>.Tests (AccountCommon.Tests, AccountClient.Tests, AccountServer.Tests, AccountWeb.Tests); React tests are in AccountWeb/js/__tests__ (Vitest). Run ./coverage.sh (or the 'coverage' task) for a combined coverage report.
 
 ## Build & Run
 

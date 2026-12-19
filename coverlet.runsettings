@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <ExcludeByFile>**/Program.cs,**/Startup.cs,**/AccountServer/Repository/AccountRepository.cs,**/AccountServer/Repository/AccountDatabasePatcher.cs,**/AccountServer/Provider/StartupReport.cs,**/AccountCommon/ArgumentData/*.cs,**/AccountCommon/SharedModels/LoginData.cs,**/AccountCommon/SharedModels/LoginTokenData.cs,**/AccountCommon/SharedModels/LoginGameCenterData.cs,**/AccountCommon/SharedModels/CreateAccountData.cs,**/AccountCommon/SharedModels/UserFlags.cs,**/AccountServer/Model/*.cs,**/AccountWeb/Providers/AccountWebSettings.cs,**/obj/**</ExcludeByFile>
+          <ExcludeByAttribute>ExcludeFromCodeCoverage,GeneratedCode,CompilerGenerated</ExcludeByAttribute>
+          <Exclude>[AccountTestClient]*,[*.Tests]*</Exclude>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
