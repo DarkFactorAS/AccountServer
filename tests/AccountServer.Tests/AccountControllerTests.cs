@@ -10,6 +10,16 @@ using NSubstitute;
 
 namespace AccountServer.Tests;
 
+/// <summary>
+/// Tests that reconfigure the process-wide DFServices provider must share this non-parallel collection.
+/// </summary>
+[CollectionDefinition(DFServicesCollection.Name, DisableParallelization = true)]
+public class DFServicesCollection
+{
+    public const string Name = "DFServices";
+}
+
+[Collection(DFServicesCollection.Name)]
 public class AccountControllerTests
 {
     static AccountControllerTests()
