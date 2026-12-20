@@ -133,6 +133,7 @@ with one line per module and a combined total.
 
 Excluded from coverage (see `coverlet.runsettings`): AccountTestClient, `Program.cs`, `Startup.cs`,
 plain DTOs (argument data, login/create-account models, `UserFlags`, AccountServer models),
-`AccountRepository`, `AccountDatabasePatcher` and the AccountServer `StartupReport`.
+`AccountRepository`, `AccountDatabasePatcher`, the AccountServer `StartupReport` and
+`AccountWebSettings` (`AccountWeb/Providers/AccountWebSettings.cs`).
 
 CI publishes the coverage summary on each run. It does not enforce a coverage threshold.
