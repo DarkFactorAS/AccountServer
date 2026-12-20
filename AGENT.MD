@@ -48,7 +48,7 @@ contributors working in this repository.
 - All configuration files are in the config folder.
 - Controllers, Providers, and Repositories are separated by folder.
 - Use tasks defined in tasks.json for build and run operations.
-- Automated tests: .NET test projects are in tests/<Module>.Tests (currently only AccountCommon.Tests exists; add new test projects there as they are created). Run ./coverage.sh (or the 'coverage' task) for a combined coverage report.
+- Automated tests: .NET test projects are in tests/<Module>.Tests (currently AccountCommon.Tests, AccountClient.Tests, AccountServer.Tests and AccountWeb.Tests; add new test projects there as they are created). Run ./coverage.sh (or the 'coverage' task) for a combined coverage report.
 
 ## Build & Run
 
