@@ -14,6 +14,17 @@ public class TestableAccountRestClient : AccountRestClient
     public string Module() => GetModule();
 }
 
+/// <summary>
+/// Tests that reconfigure the process-wide DFServices provider must share this collection,
+/// so xUnit never runs them in parallel with each other.
+/// </summary>
+[CollectionDefinition(DFServicesCollection.Name, DisableParallelization = true)]
+public class DFServicesCollection
+{
+    public const string Name = "DFServices";
+}
+
+[Collection(DFServicesCollection.Name)]
 public class AccountRestClientTests : IClassFixture<FakeAccountServer>
 {
     private readonly FakeAccountServer _server;
