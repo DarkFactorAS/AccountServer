@@ -87,3 +87,7 @@ VSCode.meta
 settings.json
 
 .env*
+# Test and coverage output
+TestResults/
+coverage/
+AccountWeb/coverage/

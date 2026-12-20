@@ -1,9 +1,12 @@
+using System.Diagnostics.CodeAnalysis;
 using DFCommonLib.DataAccess;
 using DFCommonLib.HttpApi.OAuth2;
 using DFCommonLib.Logger;
 
 namespace AccountServer.Repository
 {
+    // TODO: Move schema patching out of AccountServer startup into a standalone dbmigration project (follow-up to ACC-28; see the 'Database migrations' rule in .agents/skills/AGENTS.md).
+    [ExcludeFromCodeCoverage]
     public class AccountDatabasePatcher : StartupDatabasePatcher
     {
         private static string PATCHER = "AccountServer";

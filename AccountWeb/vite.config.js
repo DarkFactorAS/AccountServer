@@ -11,4 +11,18 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: { outDir: "dist", emptyOutDir: true },
   server: { port: devPort, strictPort: true, proxy: { "/api": apiUrl } },
+  // Vitest settings (run with `npm test`); ignored by `vite build`.
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: ["./js/__tests__/setup.js"],
+    include: ["js/**/*.test.{js,jsx}"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "cobertura", "html"],
+      reportsDirectory: "coverage",
+      include: ["js/**/*.{js,jsx}"],
+      exclude: ["js/main.jsx", "js/__tests__/**"],
+    },
+  },
 });
