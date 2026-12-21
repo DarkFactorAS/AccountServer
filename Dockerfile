@@ -1,5 +1,5 @@
-# Use .NET 10 SDK image
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build-env
+# Use .NET 11 SDK image
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build-env
 WORKDIR /app
 
 # Copy files
@@ -19,7 +19,7 @@ RUN --mount=type=secret,id=nuget_username \
 RUN dotnet publish AccountServer/AccountServer.csproj -c Release -o out 
 
 # Build runtime image
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
+FROM mcr.microsoft.com/dotnet/aspnet:11.0
 WORKDIR /app
 COPY --from=build-env /app/out .
 ENTRYPOINT ["dotnet", "AccountServer.dll"]
