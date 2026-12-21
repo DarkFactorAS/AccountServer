@@ -3,6 +3,8 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build-env
 WORKDIR /app
 
 # Copy files
+COPY ./global.json ./global.json
+COPY ./Directory.Build.props ./Directory.Build.props
 COPY ./AccountCommon ./AccountCommon
 COPY ./AccountServer ./AccountServer
 
