@@ -9,6 +9,8 @@ RUN npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /app
+COPY ./global.json ./global.json
+COPY ./Directory.Build.props ./Directory.Build.props
 COPY ./AccountCommon ./AccountCommon
 COPY ./AccountClient ./AccountClient
 COPY ./AccountWeb ./AccountWeb

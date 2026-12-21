@@ -1,6 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
     <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)AccountClient.nuspec')), '(?&lt;=&lt;version&gt;)[^&lt;]+(?=&lt;/version&gt;)').Value)</Version>
   </PropertyGroup>
   <ItemGroup>
