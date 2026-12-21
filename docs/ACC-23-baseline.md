@@ -1,6 +1,6 @@
-# ACC-36 baseline (.NET 10)
+# ACC-23 baseline (.NET 10)
 
-Recorded before any ACC-36 source change. Test projects target `net10.0`
+Recorded before any ACC-23 source change. Test projects target `net10.0`
 (built with SDK 11.0.101). Source: `./coverage.sh` (exit code 0).
 
 ## .NET tests (`dotnet test AccountServer.sln`)
