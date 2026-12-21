@@ -55,6 +55,7 @@ contributors working in this repository.
 - Use the provided build tasks (e.g., build, build_account, publish, watch)
   for compiling and running the project.
 - Docker support is available via docker-up.sh and docker-down.sh scripts.
+- SDK version is pinned in global.json; target framework is set in the root Directory.Build.props.
 
 ## Agent Instructions
 
