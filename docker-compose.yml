@@ -46,7 +46,7 @@ services:
     depends_on:
       - accountdb
 
-  accountweb:
+  accountweb_acceptance:
     networks:
       - net_account_frontend
     build:
@@ -61,6 +61,24 @@ services:
       - "5101:8080"
     environment:
       - ASPNETCORE_ENVIRONMENT=acceptance
+    depends_on:
+      - accountserver
+
+  accountweb_staging:
+    networks:
+      - net_account_frontend
+    build:
+      network: host
+      context: ./
+      dockerfile: ./AccountWeb/Dockerfile
+      secrets:
+        - nuget_username
+        - nuget_token
+    restart: always
+    ports:
+      - "5102:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=staging
     depends_on:
       - accountserver
 
